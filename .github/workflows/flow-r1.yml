@@ -1,0 +1,29 @@
+name: FLOW R1 SAT calibration
+on:
+  pull_request:
+    paths:
+      - 'experiments/v2.0-selective-distributed/src/flow*'
+      - 'experiments/v2.0-selective-distributed/src/test_flow_search.py'
+      - '.github/workflows/flow-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests and open calibration
+        working-directory: experiments/v2.0-selective-distributed/src
+        run: |
+          python -m unittest test_flow_search -v
+          python flow_calibration.py > flow-calibration.json
+          python -c 'import json; print(json.load(open("flow-calibration.json"))["summary"])'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flow-r1-open-calibration
+          path: experiments/v2.0-selective-distributed/src/flow-calibration.json
